@@ -1,0 +1,39 @@
+name: Supabase Database Keep-Alive
+
+on:
+  schedule:
+    # Runs every 3 days at 06:00 UTC (well within the 7-day inactivity pause window)
+    - cron: '0 6 */3 * *'
+  workflow_dispatch: # Allows manual one-click trigger from GitHub Actions tab
+
+jobs:
+  keep-alive:
+    name: Ping Supabase & Web App
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Web Application Keep-Alive Endpoint
+        run: |
+          echo "Pinging Web App Keep-Alive Endpoint..."
+          APP_STATUS=$(curl -s -o app_res.json -w "%{http_code}" -X GET "https://a-smart-bear-advisor.vercel.app/api/cron/keep-alive")
+          echo "Web App HTTP status: $APP_STATUS"
+          cat app_res.json || true
+          echo ""
+          if [ "$APP_STATUS" -ge 200 ] && [ "$APP_STATUS" -lt 300 ]; then
+            echo "SUCCESS: Supabase database touched via application API! Inactivity timer reset."
+          else
+            echo "Notice: Endpoint returned $APP_STATUS"
+          fi
+
+      - name: Direct Supabase Ping (Optional via GitHub Secret)
+        if: ${{ env.SUPABASE_KEY != '' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL || 'https://jmospnoadcxdrchdqhhm.supabase.co' }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          echo "Pinging Supabase REST API directly..."
+          STATUS=$(curl -s -o response.json -w "%{http_code}" -X GET "$SUPABASE_URL/rest/v1/app_users?select=id&limit=1" \
+            -H "apikey: $SUPABASE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_KEY")
+          echo "Supabase HTTP status: $STATUS"
+          cat response.json
+          echo ""

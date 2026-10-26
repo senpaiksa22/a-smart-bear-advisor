@@ -474,3 +474,34 @@ export async function saveFeedbackReport(report: FeedbackReport) {
   saveLocalDB(db);
   return entry;
 }
+
+
+export async function pingDatabase() {
+  if (supabaseClient) {
+    const startTime = Date.now();
+    const { count, error } = await supabaseClient
+      .from('app_users')
+      .select('id', { count: 'exact', head: true });
+
+    if (error) {
+      throw error;
+    }
+
+    const latencyMs = Date.now() - startTime;
+    return {
+      provider: 'supabase',
+      status: 'active',
+      userCount: count ?? 0,
+      latencyMs,
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  return {
+    provider: 'local',
+    status: 'active',
+    userCount: 0,
+    latencyMs: 0,
+    timestamp: new Date().toISOString(),
+  };
+}
