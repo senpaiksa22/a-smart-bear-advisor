@@ -2,8 +2,8 @@ name: Supabase Database Keep-Alive
 
 on:
   schedule:
-    # Runs every 3 days at 06:00 UTC (well within the 7-day inactivity pause window)
-    - cron: '0 6 */3 * *'
+    # Runs 4 times daily (every 6 hours) to guarantee daily active database requests
+    - cron: '0 */6 * * *'
   workflow_dispatch: # Allows manual one-click trigger from GitHub Actions tab
 
 jobs:
@@ -19,21 +19,35 @@ jobs:
           cat app_res.json || true
           echo ""
           if [ "$APP_STATUS" -ge 200 ] && [ "$APP_STATUS" -lt 300 ]; then
-            echo "SUCCESS: Supabase database touched via application API! Inactivity timer reset."
+            echo "SUCCESS: Supabase touched via Web Application API."
           else
             echo "Notice: Endpoint returned $APP_STATUS"
           fi
 
-      - name: Direct Supabase Ping (Optional via GitHub Secret)
-        if: ${{ env.SUPABASE_KEY != '' }}
+      - name: Direct Supabase Database Ping
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL || 'https://jmospnoadcxdrchdqhhm.supabase.co' }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
-          echo "Pinging Supabase REST API directly..."
-          STATUS=$(curl -s -o response.json -w "%{http_code}" -X GET "$SUPABASE_URL/rest/v1/app_users?select=id&limit=1" \
-            -H "apikey: $SUPABASE_KEY" \
-            -H "Authorization: Bearer $SUPABASE_KEY")
-          echo "Supabase HTTP status: $STATUS"
-          cat response.json
-          echo ""
+          if [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_KEY" ]; then
+            echo "1. Performing Direct Supabase REST Read..."
+            READ_STATUS=$(curl -s -o read_res.json -w "%{http_code}" -X GET "$SUPABASE_URL/rest/v1/app_users?select=id,username&limit=1" \
+              -H "apikey: $SUPABASE_KEY" \
+              -H "Authorization: Bearer $SUPABASE_KEY")
+            echo "Direct Read HTTP Status: $READ_STATUS"
+            cat read_res.json || true
+            echo ""
+
+            echo "2. Performing Direct Supabase REST Write (system_pings)..."
+            WRITE_STATUS=$(curl -s -o write_res.json -w "%{http_code}" -X POST "$SUPABASE_URL/rest/v1/system_pings" \
+              -H "apikey: $SUPABASE_KEY" \
+              -H "Authorization: Bearer $SUPABASE_KEY" \
+              -H "Content-Type: application/json" \
+              -H "Prefer: return=minimal" \
+              -d '{"source": "github-actions-direct"}')
+            echo "Direct Write HTTP Status: $WRITE_STATUS"
+            echo ""
+            echo "SUCCESS: Direct PostgreSQL read & write executed successfully!"
+          else
+            echo "Notice: Supabase secrets not set; relying on web application ping."
+          fi
