@@ -889,7 +889,7 @@ export default function AdvisorPanel({
                           <div className="px-2.5 py-1.5 text-[10px] font-bold text-stone-400 uppercase tracking-wider border-b border-stone-100 dark:border-stone-700/50 mb-1 flex items-center justify-between">
                             <span>{isAr ? 'اختر نموذج المستشار' : 'Select Advisor Model'}</span>
                             <span className="text-[9px] font-medium text-bear-600 dark:text-bear-400">
-                              Gemini 2.5 & 3.8
+                              Gemini 3.x
                             </span>
                           </div>
                           <div className="space-y-1">
@@ -1080,7 +1080,10 @@ function ChatMessageMarkdown({
           `;
         }
 
-        return `<a href="${href}" target="_blank" rel="noopener noreferrer" class="text-bear-600 dark:text-bear-400 underline font-medium hover:text-bear-700">${text}</a>`;
+        const safeHref = /^https?:\/\//i.test(cleanHref)
+          ? cleanHref.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          : '#';
+        return `<a href="${safeHref}" target="_blank" rel="noopener noreferrer" class="text-bear-600 dark:text-bear-400 underline font-medium hover:text-bear-700">${text}</a>`;
       };
 
       marked.setOptions({
@@ -1089,7 +1092,13 @@ function ChatMessageMarkdown({
         renderer,
       });
 
-      return marked.parse(content) as string;
+      const rawHtml = marked.parse(content) as string;
+      // Sanitize HTML to prevent XSS from model output
+      return rawHtml
+        .replace(/<(script|iframe|object|embed|style|form)[^>]*>[\s\S]*?<\/\1>/gi, '')
+        .replace(/<(script|iframe|object|embed|style|form)[^>]*\/?>/gi, '')
+        .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+        .replace(/(href|src)\s*=\s*(['"])\s*(javascript|vbscript|data):[^'"]*\2/gi, '$1="#"');
     } catch {
       return content;
     }

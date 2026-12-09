@@ -132,34 +132,45 @@ ${knowledgeContext}
       },
     ];
 
-    let activeModel = selectedModel.apiModel;
-    let endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${activeModel}:generateContent?key=${apiKey}`;
+    const failoverChain = Array.from(
+      new Set([
+        selectedModel.apiModel,
+        'gemini-3.6-flash',
+        'gemini-3.1-flash-lite',
+        'gemini-3.5-flash-lite',
+      ])
+    );
 
-    let response = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contents }),
-    });
-
+    let response: Response | null = null;
     let modelUsedName = selectedModel.name;
 
-    // If primary model has high demand or error, fallback to gemini-3.5-flash-lite
-    if (!response.ok && activeModel !== 'gemini-3.5-flash-lite') {
-      console.warn(`Model ${activeModel} returned ${response.status}, failing over to gemini-3.5-flash-lite...`);
-      endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`;
-      response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents }),
-      });
-      if (response.ok) {
-        modelUsedName = 'Gemini 3.5 Flash-Lite (تلقائي)';
+    for (const candidateModel of failoverChain) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${candidateModel}:generateContent?key=${apiKey}`;
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents }),
+          signal: AbortSignal.timeout(25000),
+        });
+
+        if (res.ok) {
+          response = res;
+          if (candidateModel !== selectedModel.apiModel) {
+            const matched = AVAILABLE_MODELS.find((m) => m.apiModel === candidateModel);
+            modelUsedName = `${matched ? matched.name : candidateModel} (تلقائي)`;
+          }
+          break;
+        }
+
+        console.warn(`Model ${candidateModel} returned ${res.status}, trying next fallback...`);
+      } catch (fetchErr) {
+        console.warn(`Model ${candidateModel} failed/timed out, trying next fallback:`, fetchErr);
       }
     }
 
-    if (!response.ok) {
-      const errText = await response.text();
-      console.warn(`Gemini API returned ${response.status}: ${errText}. Falling back to internal advisor engine.`);
+    if (!response || !response.ok) {
+      console.warn('All Gemini models failed or unavailable. Falling back to internal advisor engine.');
       return {
         text: generateOfflineAdvisorResponse(params.userQuery, relevantArticles, selectedModel),
         modelUsed: `${selectedModel.name} (محلي)`,

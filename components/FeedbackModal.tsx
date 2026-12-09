@@ -27,6 +27,14 @@ export default function FeedbackModal({
 
   const isAr = lang === 'ar';
 
+  React.useEffect(() => {
+    if (isOpen) {
+      setCategory(initialCategory);
+      setError(null);
+      setSuccess(false);
+    }
+  }, [isOpen, initialCategory]);
+
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -72,7 +80,10 @@ export default function FeedbackModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-stone-900/75 backdrop-blur-md animate-in fade-in duration-150">
+    <div
+      className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-stone-900/75 backdrop-blur-md animate-in fade-in duration-150"
+      onClick={onClose}
+    >
       <div
         className="relative w-full max-w-lg bg-white dark:bg-stone-900 rounded-3xl shadow-2xl border border-stone-200 dark:border-stone-800 p-6 sm:p-7 overflow-hidden"
         style={{ direction: isAr ? 'rtl' : 'ltr' }}
