@@ -220,7 +220,7 @@ export default function MindMap({
       {/* ==================================================================== */}
       {/* TOP THEMES NAVIGATION BAR (المحاور في بار كامل ممتد بدون انقطاع) */}
       {/* ==================================================================== */}
-      <div className="sticky top-16 z-30 w-full bg-white/95 dark:bg-[#12141e]/95 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800/80 shadow-sm">
+      <div className="sticky top-14 sm:top-16 z-30 w-full bg-white/95 dark:bg-[#12141e]/95 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800/80 shadow-sm">
         <div className="w-full px-2 sm:px-4 py-2 flex items-center justify-between gap-1.5 sm:gap-2">
           {/* Scroll Right Button (Right side in RTL) */}
           <button
