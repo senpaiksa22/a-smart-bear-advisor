@@ -40,3 +40,8 @@ data/.app_database.json
 # backups and local audit outputs
 backups/
 audit_reports/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+

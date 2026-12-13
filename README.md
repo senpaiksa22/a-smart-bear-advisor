@@ -2,13 +2,16 @@
 > **The Executive AI Knowledge Platform & Strategic Mind Map for Founders & Builders**  
 > *Based on the entire philosophy, mental models, and 213 essays of Jason Cohen (Founder of WP Engine & Smart Bear).*
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.4-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Visit_App-10b981?style=for-the-badge&logo=vercel)](https://a-smart-bear-advisor.vercel.app)
+[![Next.js](https://img.shields.io/badge/Next.js-16.5-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
 [![TailwindCSS](https://img.shields.io/badge/Tailwind-CSS-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com/)
 [![Google Gemini](https://img.shields.io/badge/Google_Gemini-AI_Models-orange?style=for-the-badge&logo=google)](https://aistudio.google.com/)
 [![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-green?style=for-the-badge&logo=supabase)](https://supabase.com/)
 [![Vercel](https://img.shields.io/badge/Deploy-Vercel-black?style=for-the-badge&logo=vercel)](https://vercel.com/)
-[![License: Private](https://img.shields.io/badge/License-Private-red?style=for-the-badge)](#)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
+
+🌐 **Live Website:** [a-smart-bear-advisor.vercel.app](https://a-smart-bear-advisor.vercel.app)
 
 ---
 
@@ -129,9 +132,10 @@ npm run dev
 
 ---
 
-## 📄 الترخيص والخصوصية | License & Privacy
-هذا المشروع خاص وحصري (**Private Repository**).  
-جميع مقالات وكتابات *A Smart Bear* هي حقوق فكرية محفوظة لرائد الأعمال **Jason Cohen**.
+## 📄 الترخيص وحقوق المحتوى | License & Attribution
+الكود المصدري لهذا المشروع مفتوح المصدر ومتاح بموجب رخصة **[MIT License](LICENSE)**.  
+This platform's source code is open source and licensed under the **[MIT License](LICENSE)**.  
+جميع مقالات وكتابات *A Smart Bear* الأصلية هي حقوق فكرية محفوظة لرائد الأعمال **Jason Cohen** ([longform.asmartbear.com](https://longform.asmartbear.com)).
 
 ---
 *صُنع بعناية وشغف لرواد الأعمال العرب والعالميين 🐻🚀*

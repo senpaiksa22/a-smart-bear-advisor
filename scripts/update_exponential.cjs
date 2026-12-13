@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const rootDir = 'C:/Users/momo1/Desktop/My Projects/A Smart Bear Advisor';
+const rootDir = path.resolve(__dirname, '..');
 const indexPath = path.join(rootDir, 'data/knowledge_index.json');
 const index = JSON.parse(fs.readFileSync(indexPath, 'utf8'));
 

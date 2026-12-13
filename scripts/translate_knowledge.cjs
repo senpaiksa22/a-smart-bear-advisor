@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const rootDir = 'C:/Users/momo1/Desktop/My Projects/A Smart Bear Advisor';
+const rootDir = path.resolve(__dirname, '..');
 const envFile = fs.readFileSync(path.join(rootDir, '.env.local'), 'utf8');
 const apiKey = envFile.split('\n').find(l => l.startsWith('GEMINI_API_KEY=')).split('=')[1].trim();
 
