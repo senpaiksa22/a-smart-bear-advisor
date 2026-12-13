@@ -45,3 +45,7 @@ audit_reports/
 __pycache__/
 *.py[cod]
 
+
+# Local AI agent tooling
+.agent/
+
